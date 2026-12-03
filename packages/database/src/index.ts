@@ -7,7 +7,7 @@ const DEFAULT_TRANSACTION_MAX_WAIT_MS = 10000;
 const DEFAULT_TRANSACTION_TIMEOUT_MS = 30000;
 
 export function initDatabaseClient(
-	config: { database: { datasourceUrl: string }; NODE_ENV: string },
+	config: { database: { connectionString?: string }; NODE_ENV: string },
 	logger: Logger
 ): PrismaClient {
 	let prismaLogger: Logger | undefined;
@@ -16,7 +16,11 @@ export function initDatabaseClient(
 		prismaLogger = logger;
 	}
 
-	return newDatabaseClient(config.database.datasourceUrl, prismaLogger);
+	if (!config.database.connectionString) {
+		throw new Error('database connectionString is required');
+	}
+
+	return newDatabaseClient(config.database.connectionString, prismaLogger);
 }
 
 export function newDatabaseClient(connectionString: string, logger?: Logger): PrismaClient {
